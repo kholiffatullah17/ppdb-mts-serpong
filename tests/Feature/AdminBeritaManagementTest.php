@@ -16,7 +16,7 @@ class AdminBeritaManagementTest extends TestCase
     public function test_admin_can_create_update_and_delete_news_with_optional_image(): void
     {
         Storage::fake('public');
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
 
         $this->actingAs($admin)
             ->post(route('admin.berita.store'), [
@@ -122,7 +122,7 @@ class AdminBeritaManagementTest extends TestCase
 
     public function test_invalid_news_input_does_not_create_a_record(): void
     {
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
 
         $this->actingAs($admin)
             ->from(route('admin.dashboard'))

@@ -15,7 +15,7 @@ class User extends Authenticatable
 
     public function hasAdminAccess(): bool
     {
-        return $this->nisn === '241011402461';
+        return (bool) $this->is_admin;
     }
 
     public function registrasi(): HasOne

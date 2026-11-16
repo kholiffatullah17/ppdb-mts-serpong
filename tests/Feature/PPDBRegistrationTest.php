@@ -75,11 +75,11 @@ class PPDBRegistrationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admin_nisn_sees_dashboard_link_in_sidebar(): void
+    public function test_user_with_admin_flag_sees_dashboard_link_in_sidebar(): void
     {
         $admin = User::factory()->create([
-            'nisn' => '241011402461',
-            'is_admin' => false,
+            'nisn' => '1234567890',
+            'is_admin' => true,
         ]);
 
         $this->actingAs($admin)
@@ -91,11 +91,11 @@ class PPDBRegistrationTest extends TestCase
         $this->get('/admin/dashboard')->assertOk();
     }
 
-    public function test_other_nisn_does_not_get_admin_access_even_if_is_admin_is_true(): void
+    public function test_legacy_admin_nisn_does_not_grant_access_when_admin_flag_is_false(): void
     {
         $user = User::factory()->create([
-            'nisn' => '1234567890',
-            'is_admin' => true,
+            'nisn' => '241011402461',
+            'is_admin' => false,
         ]);
 
         $this->actingAs($user)
@@ -109,8 +109,8 @@ class PPDBRegistrationTest extends TestCase
     public function test_login_redirects_admin_account_to_admin_dashboard(): void
     {
         $admin = User::factory()->create([
-            'nisn' => '241011402461',
-            'is_admin' => false,
+            'nisn' => '1234567890',
+            'is_admin' => true,
         ]);
 
         $this->post('/login', [
@@ -141,7 +141,7 @@ class PPDBRegistrationTest extends TestCase
 
     public function test_admin_dashboard_uses_database_data_and_laravel_navigation(): void
     {
-        User::factory()->create(['nisn' => '241011402461']);
+        User::factory()->create(['nisn' => '241011402461', 'is_admin' => true]);
 
         Registrasi::create([
             'nama_lengkap' => 'Siswa Diterima',

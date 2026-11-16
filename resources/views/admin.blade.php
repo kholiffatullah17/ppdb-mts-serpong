@@ -170,7 +170,7 @@
           <a class="nav-link" href="#tenaga-pendidik"><i class="lni lni-users"></i> Tenaga Pendidik</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#berita"><i class="lni lni-newspaper"></i> Kelola Blog & Berita</a>
+          <a class="nav-link" href="#berita"><i class="lni lni-books-2"></i></i> Kelola Blog & Berita</a>
         </li>
         <li class="nav-item mt-4">
           <a class="nav-link" href="{{ route('home') }}"><i class="lni lni-home"></i> Kembali ke Website</a>

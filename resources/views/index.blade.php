@@ -82,18 +82,7 @@
                         </div>
 
                         <div class="navbar-btn navbar-action-group d-none d-lg-flex">
-                            @auth
-                                <form action="{{ route('logout') }}" method="POST" class="navbar-logout-form">
-                                    @csrf
-                                    <button type="submit" class="btn primary-btn navbar-auth-button">
-                                        <i class="lni lni-exit me-1" aria-hidden="true"></i>Keluar
-                                    </button>
-                                </form>
-                            @else
-                                <button type="button" class="btn primary-btn navbar-auth-button js-open-login">
-                                    <i class="lni lni-user me-1" aria-hidden="true"></i>Masuk
-                                </button>
-                            @endauth
+                           
                             <a class="menu-bar" href="#side-menu-left" aria-label="Buka menu">
                                 <i class="lni lni-menu"></i>
                             </a>
@@ -119,16 +108,18 @@
             <div class="sidebar-logo">
                 <a href="{{ route('home') }}"><img src="{{ asset('assets/images/logo_mtsserpong_dark.svg') }}"
                         alt="Logo MTs Serpong" /></a>
-            </div>
-            <p class="text">Lorem ipsum dolor sit amet adipisicing elit. Sapiente fuga nisi rerum iusto intro.</p>
+                </div>
             <!-- logo -->
             <div class="sidebar-menu">
                 <h5 class="menu-title">Quick Links</h5>
                 <ul>
                     <li><a href="#header">Beranda</a></li>
-                    <li><a href="#profil">Profil Madrasah</a></li>
-                    <li><a href="#ekstrakurikuler">Ekstrakurikuler</a></li>
-                    <li><a href="#pengajar">Tenaga Pendidik</a></li>
+                    <li>
+                        <a href="#biayaModal" data-bs-toggle="modal" data-bs-target="#biayaModal">
+                        </i> Rincian Biaya PPDB
+                        </a>
+                    </li>
+                    <li></i><a href="#ekstrakurikuler">Ekstrakurikuler</a></li>
                     <li><a href="#kontak">Kontak</a></li>
                     @auth
                         <li>
@@ -167,16 +158,14 @@
                 <h5 class="social-title">Follow Us On</h5>
                 <ul>
                     <li>
-                        <a href="javascript:void(0)"><i class="lni lni-facebook-filled"></i></a>
+                        <a href="https://www.instagram.com/mtsserpong_tangsel?utm_source=ig_web_button_share_sheet&psln=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+                            <i class="lni lni-instagram"></i>
+                        </a>
                     </li>
                     <li>
-                        <a href="javascript:void(0)"><i class="lni lni-twitter-original"></i></a>
-                    </li>
-                    <li>
-                        <a href="javascript:void(0)"><i class="lni lni-linkedin-original"></i></a>
-                    </li>
-                    <li>
-                        <a href="javascript:void(0)"><i class="lni lni-youtube"></i></a>
+                        <a href="https://www.youtube.com/@mtsserpong" target="_blank" rel="noopener noreferrer">
+                            <i class="lni lni-youtube"></i>
+                        </a>
                     </li>
                 </ul>
             </div>
@@ -199,13 +188,14 @@
                             Komitmen MTs. Serpong dalam mencetak generasi yang seimbang antara kecerdasan intelektual,
                             kekuatan spiritual, dan keluhuran moral sebagai fondasi masa depan bangsa.
                         </p>
-                        <div class="button">
+                        <div class="button intro-button-group">
                             <a href="{{ route('registrasi.index') }}" class="btn primary-btn">Daftar PPDB</a>
-                            <a href="https://www.youtube.com/watch?v=QvDY8pdF9hk" class="glightbox video-button">
-                                <span class="btn icon-btn rounded-full">
+                            <a href="https://www.youtube.com/watch?v=QvDY8pdF9hk"
+                                class="glightbox video-button" aria-label="Tonton video profil MTs Serpong">
+                                <span class="video-play-icon" aria-hidden="true">
                                     <i class="lni lni-play"></i>
                                 </span>
-                                <span class="text">Watch Intro</span>
+                                <span class="text">Tonton Video Profil</span>
                             </a>
                         </div>
                     </div>
@@ -596,23 +586,29 @@
 
     <!-- Start Cta Area -->
     <section id="call-action" class="call-action">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-xxl-6 col-xl-7 col-lg-8 col-md-9">
-        <div class="inner-content">
-          <h2>Bergabunglah Bersama <br />Keluarga Besar MTs Serpong</h2>
-          <p>
-            Penerimaan Peserta Didik Baru (PPDB) Tahun Ajaran 2026/2027 telah dibuka. 
-            Wujudkan masa depan putra-putri Anda dengan pendidikan berkualitas yang memadukan ilmu pengetahuan dan nilai-nilai keislaman.
-          </p>
-          <div class="light-rounded-buttons">
-            <a href="{{ route('registrasi.index') }}" class="btn primary-btn-outline">Daftar PPDB Sekarang</a>
-          </div>
+        <div class="container">
+            <div class="cta-panel">
+                <div class="cta-copy">
+                    <span class="cta-eyebrow">PPDB MTs Serpong | Tahun Ajaran 2026/2027</span>
+                    <h2>Bersama MTs Serpong, tumbuh menjadi generasi berilmu dan berakhlak.</h2>
+                    <p>
+                        Penerimaan Peserta Didik Baru telah dibuka. Wujudkan masa depan putra-putri Anda melalui
+                        pendidikan yang memadukan ilmu pengetahuan dengan nilai-nilai keislaman.
+                    </p>
+                </div>
+                <div class="cta-actions">
+                    <a href="{{ route('registrasi.index') }}" class="cta-primary">
+                        <span>Daftar PPDB Sekarang</span>
+                        <i class="lni lni-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="#profil" class="cta-secondary">
+                        Kenali MTs Serpong
+                        <i class="lni lni-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
     <!-- End Cta Area -->
 
 
@@ -797,7 +793,7 @@
     <section class="map-section map-style-9">
         <div class="map-container">
             <object style="border:0; height: 500px; width: 100%;"
-                data="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3102.7887109309127!2d-77.44196278417968!3d38.95165507956235!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzjCsDU3JzA2LjAiTiA3N8KwMjYnMjMuMiJX!5e0!3m2!1sen!2sbd!4v1545420879707"></object>
+                data="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d361.7266064462683!2d106.6636231312904!3d-6.32408372574608!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69e4c2bab500dd%3A0x76de74f170ce7873!2sMMG7%2B9F4%2C%20Jl.%20Cendana%20IV%2C%20Serpong%2C%20Kec.%20Serpong%2C%20Kota%20Tangerang%20Selatan%2C%20Banten%2015310!5e0!3m2!1sid!2sid!4v1794849407134!5m2!1sid!2sid" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></object>
         </div>
         </div>
     </section>
@@ -1005,11 +1001,7 @@
                                     @enderror
                                 @endif
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Jenis akun</label>
-                                <input type="text" class="form-control"
-                                    value="{{ $currentUser->hasAdminAccess() ? 'Administrator' : 'Pengguna' }}" readonly>
-                            </div>
+                            
                             @if ($userRegistration)
                                 <div class="col-md-6">
                                     <label for="profileBirthPlace" class="form-label fw-semibold">Tempat lahir</label>
@@ -1081,11 +1073,6 @@
                                     <input type="text" class="form-control" value="{{ $userRegistration->status }}" readonly>
                                 </div>
                             @endif
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Bergabung sejak</label>
-                                <input type="text" class="form-control"
-                                    value="{{ $currentUser->created_at?->format('d M Y') ?: '-' }}" readonly>
-                            </div>
                         </div>
 
                         <div class="d-flex justify-content-end gap-2 mt-4">
@@ -1099,6 +1086,104 @@
         <!--====== PROFILE MODAL END ======-->
     @endauth
 
+    <!--====== MODAL BIAYA PENDAFTARAN START ======-->
+    <div class="modal fade" id="biayaModal" tabindex="-1" aria-labelledby="biayaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+        
+        <!-- Header Modal -->
+        <div class="modal-header bg-success text-white border-0 py-3">
+            <h5 class="modal-title fw-bold text-white" id="biayaModalLabel">
+            <i class="lni lni-coin me-2"></i>BIAYA ADMINISTRASI PPDB
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <!-- Body Modal -->
+        <div class="modal-body p-4">
+            
+            <!-- Biaya Formulir -->
+            <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded-2 mb-3 border-start border-4 border-warning">
+            <span class="fw-bold text-dark">Formulir Pendaftaran</span>
+            <span class="fw-bold text-success fs-5">Rp. 100.000,-</span>
+            </div>
+
+            <!-- Tabel Administrasi Keuangan -->
+            <h6 class="fw-bold text-success mb-2">Administrasi Keuangan :</h6>
+            <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle mb-0">
+                <thead class="table-success">
+                <tr>
+                    <th style="width: 50px;" class="text-center">No</th>
+                    <th>Rincian Pembayaran</th>
+                    <th class="text-end" style="width: 170px;">Nominal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="text-center">1</td>
+                    <td>IPP Juli 2027</td>
+                    <td class="text-end fw-semibold">Rp. 250.000</td>
+                </tr>
+                <tr>
+                    <td class="text-center">2</td>
+                    <td>Ulangan Semester 1</td>
+                    <td class="text-end fw-semibold">Rp. 500.000</td>
+                </tr>
+                <tr>
+                    <td class="text-center">3</td>
+                    <td>Iuran OSIS &amp; Kegiatan Murid 1 Tahun</td>
+                    <td class="text-end fw-semibold">Rp. 250.000</td>
+                </tr>
+                <tr>
+                    <td class="text-center">4</td>
+                    <td>Pengelolaan Sarana Madrasah</td>
+                    <td class="text-end fw-semibold">Rp. 1.000.000</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr class="table-warning">
+                    <th colspan="2" class="text-end fw-bold fs-6">Total Administrasi Keuangan</th>
+                    <th class="text-end fw-bold fs-6 text-dark">Rp. 2.000.000</th>
+                </tr>
+                </tfoot>
+            </table>
+            </div>
+
+            <!-- Catatan & Biaya Seragam -->
+            <div class="alert alert-info mt-3 mb-3 py-2 px-3">
+            <small class="d-block fst-italic text-dark">
+                <strong>Catatan:</strong> Biaya di atas belum termasuk seragam madrasah.
+            </small>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+                <span class="fw-bold text-dark">Biaya Seragam Untuk Putra &amp; Putri</span>
+                <span class="fw-bold text-primary">Rp. 1.110.000</span>
+            </div>
+            </div>
+
+            <!-- Informasi Rekening Pembayaran -->
+            <div class="p-3 rounded-2 text-center" style="background-color: #f1f8f5; border: 1px dashed #198754;">
+            <p class="mb-1 text-muted small">Pembayaran dapat ditransfer melalui rekening resmi:</p>
+            <h6 class="fw-bold text-success mb-0">
+                Bank Syariah Indonesia (BSI) : <span class="text-dark user-select-all">736886567</span>
+            </h6>
+            <small class="fw-semibold text-secondary">a.n. PENDIDIKAN ISLAM SERPONG</small>
+            </div>
+
+        </div>
+
+        <!-- Footer Modal -->
+        <div class="modal-footer bg-light border-0">
+            <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Tutup</button>
+            <a href="{{ route('registrasi.index') }}" class="btn primary-btn btn-sm px-4">
+            <i class="lni lni-pencil-alt me-1"></i> Daftar Sekarang
+            </a>
+        </div>
+
+        </div>
+    </div>
+    </div>
+    <!--====== MODAL BIAYA PENDAFTARAN END ======-->
 
     <!--====== js ======-->
     <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>

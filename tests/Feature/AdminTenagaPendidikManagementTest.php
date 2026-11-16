@@ -16,7 +16,7 @@ class AdminTenagaPendidikManagementTest extends TestCase
     public function test_admin_can_create_update_and_delete_teacher_data(): void
     {
         Storage::fake('public');
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
 
         $this->actingAs($admin)
             ->post(route('admin.tenaga-pendidik.store'), [
@@ -103,7 +103,7 @@ class AdminTenagaPendidikManagementTest extends TestCase
 
     public function test_invalid_teacher_data_is_not_created(): void
     {
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
 
         $this->actingAs($admin)
             ->from(route('admin.dashboard'))

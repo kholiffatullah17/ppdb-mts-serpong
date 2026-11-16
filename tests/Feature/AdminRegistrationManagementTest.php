@@ -13,7 +13,7 @@ class AdminRegistrationManagementTest extends TestCase
 
     public function test_dashboard_displays_failure_stat_and_editable_registration_detail(): void
     {
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
         $this->createRegistration(['status' => 'Ditolak']);
 
         $this->actingAs($admin)
@@ -35,7 +35,7 @@ class AdminRegistrationManagementTest extends TestCase
 
     public function test_admin_can_update_all_registration_details_and_status(): void
     {
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
         $registration = $this->createRegistration();
         $user = User::factory()->create([
             'name' => $registration->nama_lengkap,
@@ -103,7 +103,7 @@ class AdminRegistrationManagementTest extends TestCase
 
     public function test_invalid_registration_update_does_not_change_data(): void
     {
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
         $registration = $this->createRegistration();
         $data = $this->validUpdateData();
         $data['status'] = 'Lulus Seleksi';
@@ -122,7 +122,7 @@ class AdminRegistrationManagementTest extends TestCase
 
     public function test_admin_can_delete_registration_without_deleting_the_user_account(): void
     {
-        $admin = User::factory()->create(['nisn' => '241011402461']);
+        $admin = User::factory()->create(['is_admin' => true]);
         $registration = $this->createRegistration();
         $user = User::factory()->create([
             'name' => $registration->nama_lengkap,
