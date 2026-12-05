@@ -7,6 +7,7 @@
   <meta http-equiv="x-ua-compatible" content="ie=edge" />
   <meta name="description" content="Dashboard Admin - MTs Serpong" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <meta name="robots" content="noindex,nofollow,noarchive" />
 
   <!--====== Title ======-->
   <title>Dashboard Admin - MTs SERPONG</title>
@@ -167,7 +168,16 @@
           <a class="nav-link" href="#pendaftaran"><i class="lni lni-users"></i> Data PPDB</a>
         </li>
         <li class="nav-item">
+          <a class="nav-link" href="#biaya"><i class="lni lni-coin"></i> Biaya Pendaftaran</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#promo-banner"><i class="lni lni-popup"></i> Popup Banner</a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link" href="#tenaga-pendidik"><i class="lni lni-users"></i> Tenaga Pendidik</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#ekstrakurikuler"><i class="lni lni-star"></i> Ekstrakurikuler</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#berita"><i class="lni lni-books-2"></i></i> Kelola Blog & Berita</a>
@@ -271,6 +281,9 @@
       <div class="table-card" id="pendaftaran">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <h5 class="fw-bold m-0"><i class="lni lni-users me-2 text-primary"></i>Pendaftaran Siswa Baru</h5>
+          <a href="{{ route('admin.registrasi.export') }}" class="btn btn-success">
+            <i class="lni lni-download me-1" aria-hidden="true"></i>Export CSV
+          </a>
         </div>
 
         @if (session('status-updated'))
@@ -449,6 +462,158 @@
         </div>
       </div>
 
+      <!-- Kelola Popup Banner -->
+      <div class="table-card" id="promo-banner">
+        <div class="mb-4">
+          <h5 class="fw-bold m-0"><i class="lni lni-popup me-2 text-primary"></i>Kelola Popup Banner</h5>
+          <p class="text-muted small mb-0 mt-2">Gambar akan muncul sebagai popup di halaman utama.</p>
+        </div>
+
+        @if (session('promo-banner-status'))
+          <div class="alert alert-success" role="status">{{ session('promo-banner-status') }}</div>
+        @endif
+        @if ($errors->promoBanner->any())
+          <div class="alert alert-danger" role="alert">Popup banner belum tersimpan. Periksa kembali isian yang ditandai.</div>
+        @endif
+
+        <form action="{{ $promoBanner ? route('admin.promo-banner.update', $promoBanner) : route('admin.promo-banner.store') }}"
+          method="POST" enctype="multipart/form-data">
+          @csrf
+          @if ($promoBanner)
+            @method('PATCH')
+          @endif
+          <div class="mb-3">
+            <label for="promoBannerImage" class="form-label">Gambar popup (maks. 5 MB)</label>
+            <input id="promoBannerImage" name="gambar" type="file" class="form-control" accept="image/*"
+              {{ $promoBanner ? '' : 'required' }}>
+            @error('gambar', 'promoBanner')<div class="text-danger small">{{ $message }}</div>@enderror
+          </div>
+          @if ($promoBanner)
+            <div class="mb-3">
+              <span class="form-label d-block">Gambar saat ini</span>
+              <img src="{{ $promoBanner->image_url }}" alt="{{ $promoBanner->alt_text }}"
+                class="img-thumbnail" style="max-width: 320px; max-height: 180px; object-fit: contain;">
+            </div>
+          @endif
+          <div class="mb-3">
+            <label for="promoBannerAltText" class="form-label">Teks alternatif gambar</label>
+            <input id="promoBannerAltText" name="alt_text" class="form-control"
+              value="{{ old('alt_text', $promoBanner?->alt_text) }}" required maxlength="255">
+            @error('alt_text', 'promoBanner')<div class="text-danger small">{{ $message }}</div>@enderror
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              {{ $promoBanner ? 'Simpan Perubahan' : 'Tambah Popup Banner' }}
+            </button>
+          </div>
+        </form>
+        @if ($promoBanner)
+          <form action="{{ route('admin.promo-banner.delete', $promoBanner) }}" method="POST"
+            class="js-delete-promo-banner-form mt-2">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-outline-danger">Hapus Popup Banner</button>
+          </form>
+        @endif
+      </div>
+
+      <!-- Kelola Biaya Pendaftaran -->
+      <div class="table-card" id="biaya">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="fw-bold m-0"><i class="lni lni-coin me-2 text-primary"></i>Kelola Biaya Pendaftaran</h5>
+          <button type="button" class="btn btn-primary" id="createBiayaButton">
+            <i class="lni lni-plus me-1" aria-hidden="true"></i>Tambah Biaya
+          </button>
+        </div>
+
+        @if (session('biaya-status'))
+          <div class="alert alert-success" role="status">{{ session('biaya-status') }}</div>
+        @endif
+        @if ($errors->biaya->any())
+          <div class="alert alert-danger" role="alert">Biaya belum tersimpan. Periksa kembali isian yang ditandai.</div>
+        @endif
+
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle w-100">
+            <thead class="table-light">
+              <tr>
+                <th>No</th>
+                <th>Nama Biaya</th>
+                <th>Kategori</th>
+                <th class="text-end">Nominal</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($dataBiaya as $biaya)
+                <tr data-biaya-id="{{ $biaya->id }}"
+                  data-nama="{{ $biaya->nama }}"
+                  data-kategori="{{ $biaya->kategori }}"
+                  data-nominal="{{ $biaya->nominal }}">
+                  <td>{{ $loop->iteration }}</td>
+                  <td>{{ $biaya->nama }}</td>
+                  <td>{{ ['formulir' => 'Formulir Pendaftaran', 'administrasi' => 'Administrasi Keuangan', 'seragam' => 'Seragam'][$biaya->kategori] ?? $biaya->kategori }}</td>
+                  <td class="text-end">Rp {{ number_format($biaya->nominal, 0, ',', '.') }}</td>
+                  <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary js-edit-biaya">Edit</button>
+                    <form action="{{ route('admin.biaya.delete', $biaya) }}" method="POST"
+                      class="d-inline js-delete-biaya-form" data-biaya-name="{{ $biaya->nama }}">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                    </form>
+                  </td>
+                </tr>
+              @empty
+                <tr><td colspan="5" class="text-center text-muted">Belum ada data biaya pendaftaran.</td></tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal fade" id="biayaAdminModal" tabindex="-1" aria-labelledby="biayaAdminModalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form id="biayaForm" action="{{ route('admin.biaya.store') }}" method="POST">
+              @csrf
+              @method('PATCH')
+              <input type="hidden" name="biaya_id" id="biayaId" value="{{ old('biaya_id') }}">
+              <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="biayaAdminModalTitle">Tambah Biaya</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+              </div>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label for="biayaNama" class="form-label">Nama biaya</label>
+                  <input id="biayaNama" name="nama" class="form-control" value="{{ old('nama') }}" required maxlength="255">
+                  @error('nama', 'biaya')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+                <div class="mb-3">
+                  <label for="biayaKategori" class="form-label">Kategori</label>
+                  <select id="biayaKategori" name="kategori" class="form-select" required>
+                    <option value="formulir" @selected(old('kategori') === 'formulir')>Formulir Pendaftaran</option>
+                    <option value="administrasi" @selected(old('kategori', 'administrasi') === 'administrasi')>Administrasi Keuangan</option>
+                    <option value="seragam" @selected(old('kategori') === 'seragam')>Seragam</option>
+                  </select>
+                  @error('kategori', 'biaya')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+                <div class="mb-3">
+                  <label for="biayaNominal" class="form-label">Nominal (Rp)</label>
+                  <input id="biayaNominal" name="nominal" type="number" class="form-control"
+                    value="{{ old('nominal') }}" min="0" step="1" required>
+                  @error('nominal', 'biaya')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="submit" class="btn btn-primary" id="submitBiaya">Simpan Biaya</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
       <!-- Kelola Tenaga Pendidik -->
       <div class="table-card" id="tenaga-pendidik">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -546,6 +711,99 @@
         </div>
       </div>
 
+      <!-- Kelola Ekstrakurikuler -->
+      <div class="table-card" id="ekstrakurikuler">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h5 class="fw-bold m-0"><i class="lni lni-star me-2 text-primary"></i>Kelola Ekstrakurikuler</h5>
+          <button type="button" class="btn btn-primary" id="createEkstrakurikulerButton">
+            <i class="lni lni-plus me-1" aria-hidden="true"></i>Tambah Kegiatan
+          </button>
+        </div>
+
+        @if (session('ekstrakurikuler-status'))
+          <div class="alert alert-success" role="status">{{ session('ekstrakurikuler-status') }}</div>
+        @endif
+        @if ($errors->ekstrakurikuler->any())
+          <div class="alert alert-danger" role="alert">Data ekstrakurikuler belum tersimpan. Periksa kembali isian yang ditandai.</div>
+        @endif
+
+        <div class="table-responsive">
+          <table id="tableEkstrakurikuler" class="table table-striped table-hover align-middle w-100">
+            <thead class="table-light">
+              <tr>
+                <th>No</th>
+                <th>Nama Kegiatan</th>
+                <th>Deskripsi</th>
+                <th>Ikon</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($dataEkstrakurikuler as $kegiatan)
+                <tr data-ekstrakurikuler-id="{{ $kegiatan->id }}"
+                  data-nama="{{ $kegiatan->nama }}"
+                  data-deskripsi="{{ $kegiatan->deskripsi }}"
+                  data-ikon="{{ $kegiatan->ikon }}">
+                  <td>{{ $loop->iteration }}</td>
+                  <td>{{ $kegiatan->nama }}</td>
+                  <td>{{ $kegiatan->deskripsi }}</td>
+                  <td><i class="{{ $kegiatan->ikon }}" aria-hidden="true"></i> {{ $kegiatan->ikon }}</td>
+                  <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary js-edit-ekstrakurikuler">Edit</button>
+                    <form action="{{ route('admin.ekstrakurikuler.delete', $kegiatan) }}" method="POST"
+                      class="d-inline js-delete-ekstrakurikuler-form" data-kegiatan-name="{{ $kegiatan->nama }}">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                    </form>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal fade berita-modal" id="ekstrakurikulerModal" tabindex="-1"
+        aria-labelledby="ekstrakurikulerModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+          <div class="modal-content">
+            <form id="ekstrakurikulerForm" action="{{ route('admin.ekstrakurikuler.store') }}" method="POST">
+              @csrf
+              @method('PATCH')
+              <input type="hidden" name="ekstrakurikuler_id" id="ekstrakurikulerId" value="{{ old('ekstrakurikuler_id') }}">
+              <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="ekstrakurikulerModalTitle">Tambah Ekstrakurikuler</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+              </div>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label for="ekstrakurikulerNama" class="form-label">Nama kegiatan</label>
+                  <input id="ekstrakurikulerNama" name="nama" class="form-control" value="{{ old('nama') }}" required maxlength="255">
+                  @error('nama', 'ekstrakurikuler')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+                <div class="mb-3">
+                  <label for="ekstrakurikulerDeskripsi" class="form-label">Deskripsi</label>
+                  <textarea id="ekstrakurikulerDeskripsi" name="deskripsi" class="form-control" rows="4" required>{{ old('deskripsi') }}</textarea>
+                  @error('deskripsi', 'ekstrakurikuler')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+                <div class="mb-3">
+                  <label for="ekstrakurikulerIkon" class="form-label">Kelas ikon Lineicons</label>
+                  <input id="ekstrakurikulerIkon" name="ikon" class="form-control" value="{{ old('ikon') }}"
+                    placeholder="lni lni-music" required maxlength="255">
+                  <div class="form-text">Contoh: <code>lni lni-music</code> atau <code>lni lni-basketball</code>.</div>
+                  @error('ikon', 'ekstrakurikuler')<div class="text-danger small">{{ $message }}</div>@enderror
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="submit" class="btn btn-primary" id="submitEkstrakurikuler">Simpan Kegiatan</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
       <!-- Kelola Berita / Artikel dengan DataTables -->
       <div class="table-card" id="berita">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -570,6 +828,7 @@
                 <th>Judul Berita</th>
                 <th>Kategori</th>
                 <th>Tanggal Upload</th>
+                <th>Foto Galeri</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -579,11 +838,13 @@
                   data-judul="{{ $berita->judul }}"
                   data-kategori="{{ $berita->kategori }}"
                   data-konten="{{ $berita->konten }}"
-                  data-gambar="{{ $berita->gambar }}">
+                  data-gambar="{{ $berita->gambar }}"
+                  data-fotos="{{ $berita->fotos->map(fn ($foto) => ['id' => $foto->id, 'path' => $foto->path])->values()->toJson() }}">
                   <td>{{ $loop->iteration }}</td>
                   <td>{{ $berita->judul ?: 'Judul belum diisi' }}</td>
                   <td>{{ $berita->kategori ?: 'Belum dikategorikan' }}</td>
                   <td>{{ $berita->created_at?->format('d M Y') }}</td>
+                  <td>{{ $berita->fotos->count() }} foto</td>
                   <td class="text-nowrap">
                     <button type="button" class="btn btn-sm btn-outline-primary js-edit-berita">Edit</button>
                     <form action="{{ route('admin.berita.delete', $berita) }}" method="POST"
@@ -628,10 +889,21 @@
                   @error('konten', 'berita')<div class="text-danger small">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3">
-                  <label for="beritaGambar" class="form-label">Thumbnail blog (file terpisah, opsional, maks. 2 MB)</label>
+                  <label for="beritaGambar" class="form-label">Foto utama (opsional, maks. 2 MB)</label>
                   <input id="beritaGambar" name="gambar" type="file" class="form-control" accept="image/*">
                   @error('gambar', 'berita')<div class="text-danger small">{{ $message }}</div>@enderror
                   <div id="beritaCurrentImage" class="small text-muted mt-2"></div>
+                </div>
+                <div class="mb-3">
+                  <label for="beritaFotos" class="form-label">Foto galeri (opsional, pilih beberapa foto)</label>
+                  <input id="beritaFotos" name="fotos[]" type="file" class="form-control" accept="image/*" multiple>
+                  <div class="form-text">Setiap foto maksimal 2 MB. Foto lama tetap tersimpan kecuali dipilih untuk dihapus.</div>
+                  @foreach ($errors->berita->get('fotos.*') as $messages)
+                    @foreach ($messages as $message)
+                      <div class="text-danger small">{{ $message }}</div>
+                    @endforeach
+                  @endforeach
+                  <div id="beritaExistingPhotos" class="d-flex flex-wrap gap-3 mt-3"></div>
                 </div>
               </div>
               <div class="modal-footer">
@@ -739,6 +1011,64 @@
         }
       @endif
 
+      const biayaModal = new bootstrap.Modal(document.getElementById('biayaAdminModal'));
+      const biayaForm = document.getElementById('biayaForm');
+      const biayaMethod = biayaForm.querySelector('input[name="_method"]');
+      const biayaRoute = @json(route('admin.biaya.update', ['biaya' => '__ID__']));
+
+      function openCreateBiayaModal() {
+        biayaForm.reset();
+        biayaForm.action = @json(route('admin.biaya.store'));
+        biayaMethod.disabled = true;
+        document.getElementById('biayaId').value = '';
+        document.getElementById('biayaAdminModalTitle').textContent = 'Tambah Biaya';
+        document.getElementById('submitBiaya').textContent = 'Simpan Biaya';
+        biayaModal.show();
+      }
+
+      function openEditBiayaModal(row) {
+        biayaForm.action = biayaRoute.replace('__ID__', encodeURIComponent(row.dataset.biayaId));
+        biayaMethod.disabled = false;
+        document.getElementById('biayaId').value = row.dataset.biayaId;
+        document.getElementById('biayaNama').value = row.dataset.nama || '';
+        document.getElementById('biayaKategori').value = row.dataset.kategori || 'administrasi';
+        document.getElementById('biayaNominal').value = row.dataset.nominal || '';
+        document.getElementById('biayaAdminModalTitle').textContent = 'Edit Biaya';
+        document.getElementById('submitBiaya').textContent = 'Simpan Perubahan';
+        biayaModal.show();
+      }
+
+      document.getElementById('createBiayaButton').addEventListener('click', openCreateBiayaModal);
+      document.querySelectorAll('.js-edit-biaya').forEach(function (button) {
+        button.addEventListener('click', function () {
+          openEditBiayaModal(this.closest('tr[data-biaya-id]'));
+        });
+      });
+      document.querySelectorAll('.js-delete-biaya-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          if (!window.confirm('Apakah Anda yakin ingin menghapus biaya "' + this.dataset.biayaName + '"?')) {
+            event.preventDefault();
+          }
+        });
+      });
+
+      @if ($errors->biaya->any())
+        const previousBiayaId = document.getElementById('biayaId').value;
+        const previousBiayaRow = Array.from(document.querySelectorAll('tr[data-biaya-id]')).find(function (row) {
+          return row.dataset.biayaId === previousBiayaId;
+        });
+        if (previousBiayaRow) {
+          openEditBiayaModal(previousBiayaRow);
+        } else {
+          openCreateBiayaModal();
+        }
+        @foreach (['nama' => 'biayaNama', 'kategori' => 'biayaKategori', 'nominal' => 'biayaNominal'] as $field => $elementId)
+          @if (old($field) !== null)
+            document.getElementById('{{ $elementId }}').value = @json(old($field));
+          @endif
+        @endforeach
+      @endif
+
       // Inisialisasi Tabel Berita
       const beritaTable = $('#tableBerita').DataTable({
         language: {
@@ -754,6 +1084,8 @@
       const beritaMethod = beritaForm.querySelector('input[name="_method"]');
       const beritaRoute = @json(route('admin.berita.update', ['berita' => '__ID__']));
       const beritaKonten = $('#beritaKonten');
+      const beritaExistingPhotos = document.getElementById('beritaExistingPhotos');
+      const storageUrl = @json(asset('storage').'/');
       let beritaEditorInitialized = false;
 
       function setBeritaKonten(content) {
@@ -772,6 +1104,7 @@
         beritaKonten.summernote({
           height: 260,
           placeholder: 'Tulis konten blog di sini...',
+          styleTags: ['p', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
           toolbar: [
             ['style', ['style']],
             ['font', ['bold', 'italic', 'underline', 'clear']],
@@ -798,6 +1131,7 @@
         document.getElementById('beritaModalTitle').textContent = 'Tambah Berita';
         document.getElementById('submitBerita').textContent = 'Simpan Berita';
         document.getElementById('beritaCurrentImage').textContent = '';
+        beritaExistingPhotos.replaceChildren();
         beritaModal.show();
       }
 
@@ -809,12 +1143,44 @@
         document.getElementById('beritaKategori').value = row.dataset.kategori || '';
         setBeritaKonten(row.dataset.konten || '');
         document.getElementById('beritaGambar').value = '';
+        document.getElementById('beritaFotos').value = '';
         document.getElementById('beritaModalTitle').textContent = 'Edit Berita';
         document.getElementById('submitBerita').textContent = 'Simpan Perubahan';
         const imagePath = row.dataset.gambar;
         document.getElementById('beritaCurrentImage').textContent = imagePath
           ? 'Gambar saat ini: ' + imagePath + ' (unggah gambar baru jika ingin menggantinya)'
           : 'Belum ada gambar.';
+        beritaExistingPhotos.replaceChildren();
+        const existingPhotos = JSON.parse(row.dataset.fotos || '[]');
+        if (existingPhotos.length === 0) {
+          beritaExistingPhotos.textContent = 'Belum ada foto galeri.';
+        } else {
+          existingPhotos.forEach(function (foto) {
+            const item = document.createElement('label');
+            item.className = 'border rounded p-2 text-center';
+
+            const image = document.createElement('img');
+            image.src = storageUrl + foto.path;
+            image.alt = 'Foto galeri berita';
+            image.className = 'd-block rounded mb-2';
+            image.style.width = '120px';
+            image.style.height = '90px';
+            image.style.objectFit = 'cover';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.name = 'hapus_foto[]';
+            checkbox.value = foto.id;
+            checkbox.className = 'form-check-input me-1';
+
+            const text = document.createElement('span');
+            text.className = 'small';
+            text.textContent = 'Hapus foto';
+
+            item.append(image, checkbox, text);
+            beritaExistingPhotos.append(item);
+          });
+        }
         beritaModal.show();
       }
 
@@ -825,6 +1191,51 @@
 
       $('#tableBerita tbody').on('submit', '.js-delete-berita-form', function (event) {
         if (!window.confirm('Apakah Anda yakin ingin menghapus berita "' + this.dataset.beritaTitle + '"?')) {
+          event.preventDefault();
+        }
+      });
+
+      const ekstrakurikulerTable = $('#tableEkstrakurikuler').DataTable({
+        language: {
+          url: 'https://cdn.datatables.net/1.13.6/i18n/id.json'
+        },
+        pageLength: 5,
+        lengthMenu: [5, 10, 25, 50]
+      });
+
+      const ekstrakurikulerModal = new bootstrap.Modal(document.getElementById('ekstrakurikulerModal'));
+      const ekstrakurikulerForm = document.getElementById('ekstrakurikulerForm');
+      const ekstrakurikulerMethod = ekstrakurikulerForm.querySelector('input[name="_method"]');
+      const ekstrakurikulerRoute = @json(route('admin.ekstrakurikuler.update', ['ekstrakurikuler' => '__ID__']));
+
+      function openCreateEkstrakurikulerModal() {
+        ekstrakurikulerForm.reset();
+        ekstrakurikulerForm.action = @json(route('admin.ekstrakurikuler.store'));
+        ekstrakurikulerMethod.disabled = true;
+        document.getElementById('ekstrakurikulerId').value = '';
+        document.getElementById('ekstrakurikulerModalTitle').textContent = 'Tambah Ekstrakurikuler';
+        document.getElementById('submitEkstrakurikuler').textContent = 'Simpan Kegiatan';
+        ekstrakurikulerModal.show();
+      }
+
+      function openEditEkstrakurikulerModal(row) {
+        ekstrakurikulerForm.action = ekstrakurikulerRoute.replace('__ID__', encodeURIComponent(row.dataset.ekstrakurikulerId));
+        ekstrakurikulerMethod.disabled = false;
+        document.getElementById('ekstrakurikulerId').value = row.dataset.ekstrakurikulerId;
+        document.getElementById('ekstrakurikulerNama').value = row.dataset.nama || '';
+        document.getElementById('ekstrakurikulerDeskripsi').value = row.dataset.deskripsi || '';
+        document.getElementById('ekstrakurikulerIkon').value = row.dataset.ikon || '';
+        document.getElementById('ekstrakurikulerModalTitle').textContent = 'Edit Ekstrakurikuler';
+        document.getElementById('submitEkstrakurikuler').textContent = 'Simpan Perubahan';
+        ekstrakurikulerModal.show();
+      }
+
+      document.getElementById('createEkstrakurikulerButton').addEventListener('click', openCreateEkstrakurikulerModal);
+      $('#tableEkstrakurikuler tbody').on('click', '.js-edit-ekstrakurikuler', function () {
+        openEditEkstrakurikulerModal(this.closest('tr[data-ekstrakurikuler-id]'));
+      });
+      $('#tableEkstrakurikuler tbody').on('submit', '.js-delete-ekstrakurikuler-form', function (event) {
+        if (!window.confirm('Apakah Anda yakin ingin menghapus ekstrakurikuler "' + this.dataset.kegiatanName + '"?')) {
           event.preventDefault();
         }
       });
@@ -892,6 +1303,23 @@
           openCreateTenagaPendidikModal();
         }
         @foreach (['nama' => 'tenagaPendidikNama', 'jabatan' => 'tenagaPendidikJabatan', 'deskripsi' => 'tenagaPendidikDeskripsi'] as $field => $elementId)
+          @if (old($field) !== null)
+            document.getElementById('{{ $elementId }}').value = @json(old($field));
+          @endif
+        @endforeach
+      @endif
+
+      @if ($errors->ekstrakurikuler->any())
+        const previousEkstrakurikulerId = document.getElementById('ekstrakurikulerId').value;
+        const previousEkstrakurikulerRow = ekstrakurikulerTable.rows().nodes().toArray().find(function (row) {
+          return row.dataset.ekstrakurikulerId === previousEkstrakurikulerId;
+        });
+        if (previousEkstrakurikulerRow) {
+          openEditEkstrakurikulerModal(previousEkstrakurikulerRow);
+        } else {
+          openCreateEkstrakurikulerModal();
+        }
+        @foreach (['nama' => 'ekstrakurikulerNama', 'deskripsi' => 'ekstrakurikulerDeskripsi', 'ikon' => 'ekstrakurikulerIkon'] as $field => $elementId)
           @if (old($field) !== null)
             document.getElementById('{{ $elementId }}').value = @json(old($field));
           @endif

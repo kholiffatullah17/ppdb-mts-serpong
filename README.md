@@ -7,6 +7,19 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Foto tenaga pendidik dan berita
+
+Foto tenaga pendidik dan thumbnail blog diunggah melalui Dashboard Admin. File disimpan di
+`storage/app/public/tenaga-pendidik` dan `storage/app/public/berita`; agar dapat ditampilkan di website,
+jalankan perintah berikut satu kali setelah instalasi:
+
+```bash
+php artisan storage:link
+```
+
+Perintah tersebut membuat `public/storage` mengarah ke `storage/app/public`. Ulangi langkah ini di setiap
+lingkungan deployment jika tautannya belum tersedia.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

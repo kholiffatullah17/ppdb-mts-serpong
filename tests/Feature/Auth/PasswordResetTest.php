@@ -19,6 +19,16 @@ class PasswordResetTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_homepage_login_modal_contains_a_password_reset_form(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('id="forgotPasswordPanel"', false)
+            ->assertSee('id="forgotPasswordForm"', false)
+            ->assertSee(route('password.email'), false)
+            ->assertSee('Lupa Kata Sandi?');
+    }
+
     public function test_reset_password_link_can_be_requested(): void
     {
         Notification::fake();

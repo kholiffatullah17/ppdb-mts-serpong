@@ -21,7 +21,7 @@ class PPDBController extends Controller
     {
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:255',
-            'nisn' => 'required|string|max:255|not_in:241011402461|unique:registrasis,nisn|unique:users,nisn',
+            'nisn' => 'required|string|max:255|unique:registrasis,nisn|unique:users,nisn',
             'tempat_lahir' => 'required|string|max:255',
             'tanggal_lahir' => 'required|date',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
@@ -46,6 +46,7 @@ class PPDBController extends Controller
             Registrasi::create(Arr::except($validated, ['password', 'password_confirmation']));
         });
 
-        return redirect()->back()->with('success', 'Pendaftaran berhasil dikirim. Silakan masuk menggunakan NISN dan password yang telah dibuat.');
+        return redirect()->route('home')
+            ->with('success', 'Pendaftaran berhasil dikirim. Silakan masuk menggunakan NISN dan password yang telah dibuat.');
     }
 }

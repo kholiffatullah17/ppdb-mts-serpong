@@ -20,6 +20,7 @@ class AdminRegistrationManagementTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertViewHas('gagalSeleksi', 1)
+            ->assertSee(route('admin.registrasi.export'))
             ->assertSeeText('Gagal Seleksi')
             ->assertSee('data-registration-id=', false)
             ->assertSee('modal-dialog-scrollable', false)
@@ -31,6 +32,37 @@ class AdminRegistrationManagementTest extends TestCase
             ->assertSeeText('Submit Perubahan')
             ->assertSee('Data pendaftaran yang dihapus tidak dapat dikembalikan.', false)
             ->assertDontSee('js-registration-status');
+    }
+
+    public function test_admin_can_export_registration_data_as_csv(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->createRegistration([
+            'nama_lengkap' => 'Calon Siswa',
+            'alamat' => 'Jalan Serpong, Tangerang',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.registrasi.export'));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8')
+            ->assertHeader('content-disposition');
+
+        $csv = $response->streamedContent();
+        $rows = array_map('str_getcsv', explode("\n", ltrim($csv, "\xEF\xBB\xBF")));
+
+        $this->assertSame('Nama Lengkap', $rows[0][1]);
+        $this->assertSame('NISN', $rows[0][2]);
+        $this->assertSame('Calon Siswa', $rows[1][1]);
+        $this->assertSame('1234567890', $rows[1][2]);
+        $this->assertSame('Jalan Serpong, Tangerang', $rows[1][11]);
+    }
+
+    public function test_non_admin_cannot_export_registration_data(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('admin.registrasi.export'))
+            ->assertForbidden();
     }
 
     public function test_admin_can_update_all_registration_details_and_status(): void

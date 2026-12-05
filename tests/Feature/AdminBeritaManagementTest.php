@@ -24,6 +24,10 @@ class AdminBeritaManagementTest extends TestCase
                 'kategori' => 'Kegiatan',
                 'konten' => 'Konten berita awal.',
                 'gambar' => UploadedFile::fake()->create('berita.jpg', 10, 'image/jpeg'),
+                'fotos' => [
+                    UploadedFile::fake()->create('galeri-1.jpg', 10, 'image/jpeg'),
+                    UploadedFile::fake()->create('galeri-2.jpg', 10, 'image/jpeg'),
+                ],
             ])
             ->assertRedirect(route('admin.dashboard').'#berita')
             ->assertSessionHas('berita-status', 'Berita berhasil ditambahkan.');
@@ -31,6 +35,10 @@ class AdminBeritaManagementTest extends TestCase
         $berita = Berita::firstOrFail();
         $oldImage = $berita->gambar;
         Storage::disk('public')->assertExists($oldImage);
+        $this->assertCount(2, $berita->fotos);
+        foreach ($berita->fotos as $foto) {
+            Storage::disk('public')->assertExists($foto->path);
+        }
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
@@ -41,13 +49,22 @@ class AdminBeritaManagementTest extends TestCase
             ->assertSee('js-delete-berita-form', false)
             ->assertSee('id="beritaKonten"', false)
             ->assertSee('name="gambar" type="file"', false)
+            ->assertSee('name="fotos[]" type="file"', false)
             ->assertSee('summernote-bs5.min.js', false);
 
         $this->actingAs($admin)
             ->get(route('home'))
             ->assertOk()
             ->assertSeeText('Kegiatan Madrasah')
-            ->assertSeeText('Konten berita awal.');
+            ->assertSeeText('Konten berita awal.')
+            ->assertSee(route('berita.show', $berita), false);
+
+        $this->get(route('berita.show', $berita))
+            ->assertOk()
+            ->assertSeeText('Kegiatan Madrasah')
+            ->assertSeeText('Konten berita awal.')
+            ->assertSeeText('Galeri Foto')
+            ->assertSee($berita->fotos->first()->path, false);
 
         $this->actingAs($admin)
             ->patch(route('admin.berita.update', $berita), [
@@ -60,13 +77,18 @@ class AdminBeritaManagementTest extends TestCase
         $berita->refresh();
         $this->assertSame($oldImage, $berita->gambar);
         Storage::disk('public')->assertExists($oldImage);
+        $this->assertCount(2, $berita->fotos);
 
+        $removedPhoto = $berita->fotos->first();
+        $removedPhotoPath = $removedPhoto->path;
         $this->actingAs($admin)
             ->patch(route('admin.berita.update', $berita), [
                 'judul' => 'Kegiatan Diperbarui',
                 'kategori' => 'Pengumuman',
                 'konten' => 'Konten berita terbaru.',
                 'gambar' => UploadedFile::fake()->create('berita-baru.jpg', 10, 'image/jpeg'),
+                'fotos' => [UploadedFile::fake()->create('galeri-3.jpg', 10, 'image/jpeg')],
+                'hapus_foto' => [$removedPhoto->id],
             ])
             ->assertRedirect(route('admin.dashboard').'#berita')
             ->assertSessionHas('berita-status', 'Berita berhasil diperbarui.');
@@ -76,8 +98,14 @@ class AdminBeritaManagementTest extends TestCase
         $this->assertSame('Pengumuman', $berita->kategori);
         $this->assertSame('Konten berita terbaru.', $berita->konten);
         $this->assertNotSame($oldImage, $berita->gambar);
+        $this->assertCount(2, $berita->fotos);
         Storage::disk('public')->assertMissing($oldImage);
         Storage::disk('public')->assertExists($berita->gambar);
+        Storage::disk('public')->assertMissing($removedPhotoPath);
+        $this->assertDatabaseMissing('berita_fotos', ['id' => $removedPhoto->id]);
+        foreach ($berita->fotos as $foto) {
+            Storage::disk('public')->assertExists($foto->path);
+        }
 
         $this->actingAs($admin)
             ->delete(route('admin.berita.delete', $berita))
@@ -86,6 +114,9 @@ class AdminBeritaManagementTest extends TestCase
 
         $this->assertDatabaseMissing('beritas', ['id' => $berita->id]);
         Storage::disk('public')->assertMissing($berita->gambar);
+        foreach ($berita->fotos as $foto) {
+            Storage::disk('public')->assertMissing($foto->path);
+        }
     }
 
     public function test_non_admin_cannot_manage_news(): void
@@ -139,10 +170,10 @@ class AdminBeritaManagementTest extends TestCase
 
     public function test_public_blog_displays_formatted_content_as_safe_text(): void
     {
-        Berita::create([
+        $berita = Berita::create([
             'judul' => 'Blog Dinamis',
             'kategori' => 'Kegiatan',
-            'konten' => '<p>Isi <strong>artikel</strong></p><script>alert("xss")</script>',
+            'konten' => '<h1>Judul dalam artikel</h1><h3>Subjudul</h3><p>Isi <strong>artikel</strong> <em>miring</em></p><script>alert("xss")</script>',
         ]);
 
         $this->get(route('home'))
@@ -152,5 +183,13 @@ class AdminBeritaManagementTest extends TestCase
             ->assertDontSee('<strong>', false)
             ->assertDontSee('<script>alert', false)
             ->assertDontSee('Peringatan Hari Besar Islam di MTs Serpong Berjalan Khidmat');
+
+        $this->get(route('berita.show', $berita))
+            ->assertOk()
+            ->assertSee('<h1>Judul dalam artikel</h1>', false)
+            ->assertSee('<h3>Subjudul</h3>', false)
+            ->assertSee('<strong>artikel</strong>', false)
+            ->assertSee('<em>miring</em>', false)
+            ->assertDontSee('<script>', false);
     }
 }

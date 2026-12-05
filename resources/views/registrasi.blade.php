@@ -5,11 +5,32 @@
     <!--====== Required meta tags ======-->
     <meta charset="utf-8" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
-    <meta name="description" content="Pendaftaran Peserta Didik Baru (PPDB) Online MTs Serpong" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
-    <!--====== Title ======-->
-    <title>Pendaftaran PPDB - MTs SERPONG</title>
+    @include('partials.seo', [
+        'title' => 'Pendaftaran PPDB Online MTs Serpong',
+        'description' => 'Daftar sebagai calon peserta didik baru MTs Serpong secara online. Isi formulir PPDB dan lengkapi data calon siswa serta orang tua.',
+        'canonical' => route('registrasi.index'),
+        'image' => asset('assets/images/ppdb/ppdb_mtsserpong.png'),
+    ])
+    @php
+        $registrationSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebPage',
+            'name' => 'Pendaftaran PPDB Online MTs Serpong',
+            'url' => route('registrasi.index'),
+            'description' => 'Formulir pendaftaran peserta didik baru MTs Serpong.',
+            'inLanguage' => 'id-ID',
+            'isPartOf' => [
+                '@type' => 'WebSite',
+                'name' => 'MTs Serpong',
+                'url' => route('home'),
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">
+        @json($registrationSchema)
+    </script>
 
     <!--====== Favicon Icon ======-->
     <link rel="shortcut icon" href="{{ asset('assets/images/favicon.svg') }}" type="image/svg" />

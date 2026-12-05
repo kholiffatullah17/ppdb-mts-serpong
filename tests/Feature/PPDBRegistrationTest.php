@@ -41,7 +41,8 @@ class PPDBRegistrationTest extends TestCase
             'alamat' => 'Serpong',
         ]);
 
-        $response->assertRedirect('/registrasi')->assertSessionHas('success');
+        $response->assertRedirect(route('home'))->assertSessionHas('success');
+        $this->get(route('home'))->assertSee('Pendaftaran berhasil dikirim.');
 
         $user = User::where('email', 'siswa@example.com')->firstOrFail();
         $this->assertTrue(Hash::check('password123', $user->password));
@@ -119,7 +120,7 @@ class PPDBRegistrationTest extends TestCase
         ])->assertRedirect('/admin/dashboard');
     }
 
-    public function test_registration_cannot_claim_reserved_admin_nisn(): void
+    public function test_registration_can_use_previously_reserved_nisn_without_granting_admin_access(): void
     {
         $this->from('/registrasi')->post('/registrasi', [
             'nama_lengkap' => 'Calon Siswa',
@@ -134,9 +135,11 @@ class PPDBRegistrationTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'alamat' => 'Serpong',
-        ])->assertRedirect('/registrasi')->assertSessionHasErrors('nisn');
+        ])->assertRedirect(route('home'))->assertSessionHas('success');
 
-        $this->assertDatabaseMissing('users', ['email' => 'siswa@example.com']);
+        $user = User::where('email', 'siswa@example.com')->firstOrFail();
+        $this->assertFalse($user->is_admin);
+        $this->assertDatabaseHas('registrasis', ['nisn' => '241011402461']);
     }
 
     public function test_admin_dashboard_uses_database_data_and_laravel_navigation(): void
